@@ -142,11 +142,15 @@ fi
 ls -la "$HOME/.gemini/AGENTS.md" \
   "$SKILLS_DIR/eng-studio/SKILL.md" \
   "$SKILLS_DIR/eng-studio/references/cli_recipes.md" \
+  "$SKILLS_DIR/eng-studio/scripts/render_workbench.py" \
+  "$SKILLS_DIR/eng-studio/scripts/visual_audit.py" \
   "$SKILLS_DIR/eng-studio/templates/report.tex" \
   "$SKILLS_DIR/stem-reel/SKILL.md" \
-  "$SKILLS_DIR/stem-reel/references/language_contract.md" \
-  "$SKILLS_DIR/stem-reel/references/reel_plot_spec.md" \
-  "$SKILLS_DIR/stem-reel/templates/reel.tex" && \
+  "$SKILLS_DIR/stem-reel/pyproject.toml" \
+  "$SKILLS_DIR/stem-reel/references/ti_nspire_cas.md" \
+  "$SKILLS_DIR/stem-reel/scripts/pdf_router.py" \
+  "$SKILLS_DIR/stem-reel/scripts/render_reel.py" \
+  "$SKILLS_DIR/stem-reel/scripts/visual_audit.py" && \
 grep -n "^## 6\." "$HOME/.gemini/AGENTS.md" && \
 test ! -f "$HOME/.gemini/config/AGENTS.md" && echo "OK: no duplicate config/AGENTS.md"
 ```
@@ -157,16 +161,20 @@ $skillsDir = "$HOME\.gemini\config\skills"
 Get-Item "$HOME\.gemini\AGENTS.md",
   "$skillsDir\eng-studio\SKILL.md",
   "$skillsDir\eng-studio\references\cli_recipes.md",
+  "$skillsDir\eng-studio\scripts\render_workbench.py",
+  "$skillsDir\eng-studio\scripts\visual_audit.py",
   "$skillsDir\eng-studio\templates\report.tex",
   "$skillsDir\stem-reel\SKILL.md",
-  "$skillsDir\stem-reel\references\language_contract.md",
-  "$skillsDir\stem-reel\references\reel_plot_spec.md",
-  "$skillsDir\stem-reel\templates\reel.tex"
+  "$skillsDir\stem-reel\pyproject.toml",
+  "$skillsDir\stem-reel\references\ti_nspire_cas.md",
+  "$skillsDir\stem-reel\scripts\pdf_router.py",
+  "$skillsDir\stem-reel\scripts\render_reel.py",
+  "$skillsDir\stem-reel\scripts\visual_audit.py"
 Select-String -Path "$HOME\.gemini\AGENTS.md" -Pattern "^## 6\."
 if (Test-Path "$HOME\.gemini\config\AGENTS.md") { Write-Warning "Duplicate $HOME\.gemini\config\AGENTS.md found" }
 ```
 
-Expected result: all 8 files exist at the canonical paths, `## 6.` matches your host OS, and no duplicate `config/AGENTS.md` is present.
+Expected result: all 12 files exist at the canonical paths, `## 6.` matches your host OS, and no duplicate `config/AGENTS.md` is present.
 
 ---
 

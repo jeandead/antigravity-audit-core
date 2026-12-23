@@ -1,69 +1,104 @@
 ---
 name: eng-studio
-description: Engineering workbench for practical mechanical, electrical, control, and software design. Enforces Single-Script Truth via uv/Python, state persistence for long sequential tasks, parallel visual auditing of figures, Python-First GUI delivery (Simulink/CAD), and tectonic LaTeX reports with minimal token overhead.
+description: >-
+  Practical multidisciplinary engineering workbench (Windows, Linux, macOS) for designing,
+  simulating, and diagnosing mechanical/CAD assemblies, electrical circuits (LTspice/ngspice),
+  control systems, and automotive troubleshooting/repairs. Enforces Single-Script Truth via
+  uv/Python, state persistence, parallel visual auditing, offline-first Semantic HTML
+  Workbenches (checklists with persistent localStorage, diagnostic decision trees, BOM/torque
+  tables, base64 300 DPI figures), and LaTeX PDFs (latexmk/tectonic) strictly for formal
+  submissions. Do NOT trigger for studying university STEM problem sets/guides (use stem-reel)
+  or formal lab homework templates (use tarea-ingenieria).
 ---
-# Engineering Studio (`eng-studio`)
 
-High-density execution protocol for multi-domain engineering analysis, simulations, technical drawings, schematics, and LaTeX reports. Designed for maximum output-per-token on sequential workflows.
+# Engineering Studio v2.0 (`eng-studio`)
+
+High-density execution protocol for practical mechanical, electrical, control, software, and automotive engineering across Windows and Linux/macOS hosts. Separates verified engineering truth (`uv`/Python + `LTspice`/`ngspice`) from frozen presentation templates (offline-first HTML Workbench by default; LaTeX PDF only for formal external hand-ins).
+
+*(Let `<SKILL_DIR>` denote the installed directory of this `SKILL.md` file.)*
 
 ---
 
 ## 1. Core Invariants (Non-Negotiable)
 
-1. **State Persistence (`state.md`):** For tasks spanning >2 turns or involving multiple subsystems, maintain a compact `state.md` (max 60 lines) storing: **frozen parameters, design constraints, verified metrics, BOM, and open decisions**. Read `state.md` first on every continuation instead of re-deriving from chat history.
-2. **Single-Script Truth (`calc_and_plot.py`):** Never calculate numbers in prose and hardcode them separately into plots or tables. Write **one** Python script executed via `uv run --with ...` that:
-   - Computes all geometry, physics, or dynamic metrics.
-   - Prints a compact verification table to `stdout` (metric pass/fail check).
-   - Exports all required figures at **300 DPI** (`.png`) or vector (`.pdf`/`.svg`) in a single execution.
-   - Guarantees **1:1 numerical parity** across text, tables, and diagrams.
-3. **Metric Gate Before Plotting:** If a computed metric violates a physical/design constraint (e.g., negative freeboard, phase margin $< 45^\circ$, thermal overload), fix the model before generating final plots or LaTeX.
-4. **Parallel Visual Audit:** After generating figures, inspect **all generated `.png` files in a single parallel turn** using `view_file`. Check strictly for: clipped borders, overlapping labels/callouts, unreadable dimensions, or missing units. Fix layout defects before compiling PDF or delivering.
-5. **Python First, GUI Delivery:** Never generate brittle GUI files blindly (Simulink `.slx`, CAD 3D binaries, KiCad schematics). Solve and validate 100% in Python first, then deliver either:
-   - Direct plots/drawings/PDFs, OR
-   - A surgical **Blueprint** (exact blocks/dimensions, variable names—never hardcoded numbers, explicit connections) + an automation/parameter script (e.g., `setup_and_run.m`, `.cir` netlist).
+1. **State Persistence (`state.md`):** For multi-turn or multi-subsystem projects, maintain a compact `state.md` ($\le 60$ lines) storing: **frozen parameters, constraints, verified metrics, BOM, and open decisions**. Read `state.md` first on continuation.
+2. **Single-Script Truth (`calc_and_plot.py`):** Never calculate numbers in prose and hardcode them separately into plots or tables. Write **one** Python script executed via `uv run --with ...` (or batch SPICE netlist) that:
+   - Computes all physical, circuit, geometric, or dynamic metrics.
+   - Prints a compact pass/fail verification table to `stdout`.
+   - Exports all required figures at **300 DPI** (`.png`) or vector (`.svg`).
+   - Guarantees **1:1 numerical parity** across text, tables, HTML blocks, and plots.
+3. **Metric Gate Before Delivery:** If a computed metric violates a physical/safety constraint (e.g., thermal overload, phase margin $< 45^\circ$, insufficient safety factor, voltage drop out of spec), fix the design before generating the workbench or PDF.
+4. **Offline-First HTML Workbench (Zero AI-Slop CSS):** Never write ad-hoc Tailwind/CSS styling per run. For personal engineering specs, circuit bring-up guides, CAD BOMs, or garage automotive diagnostics, emit a verified JSON payload and compile via [scripts/render_workbench.py](./scripts/render_workbench.py). Local figures embed as base64 data URIs; external CDNs are omitted unless `has_math: true`.
+5. **Parallel Visual Audit:** After generating plots or HTML workbenches, inspect **all generated `.png` figures and headless browser screenshots ([scripts/visual_audit.py](./scripts/visual_audit.py)) in one parallel turn** using `read_file`. Fix clipped labels, overlapping callouts, or layout defects before delivering.
+6. **Python First, GUI Delivery:** Never generate brittle binary GUI files blindly (Simulink `.slx`, proprietary 3D CAD binaries). Validate 100% in Python/SPICE first, then deliver verified plots/HTML Workbench or a surgical Blueprint + parameter script.
 
 ---
 
-## 2. Tool Routing Matrix (Linux Remote VM)
+## 2. Deliverable Routing Matrix (Cross-Platform)
 
-Select the minimum viable tool for the deliverable. Fetch [references/cli_recipes.md](./references/cli_recipes.md) via `get_skill_resources` only when an exact CLI flag or snippet is needed.
+Fetch [references/cli_recipes.md](./references/cli_recipes.md) only when verifying exact CLI flags or OS-specific snippets.
 
-| Domain / Artifact | Primary Tool (`uv` / CLI) | Output & Audit Path |
+| Level / Artifact | When to Use | Toolchain & Audit Path |
 | :--- | :--- | :--- |
-| **Quantitative plots & 2D engineering drawings** (sections, top/side views, dimension arrows, callouts) | `uv run --with numpy,scipy,matplotlib,sympy` | 300 DPI `.png` $\to$ parallel `view_file` |
-| **Control & dynamic systems** (TF, state-space, Bode, Nyquist, LQR, $t_r, M_p, t_s, e_{ss}$) | `uv run --with control,scipy,matplotlib` | Metric stdout check + 300 DPI `.png` (+ `.m` script if Simulink) |
-| **Electrical schematics & circuit simulation** | `uv run --with schemdraw` + `ngspice -b` | `.png` schematic + batch netlist check $\to$ `view_file` |
-| **Software / architecture / flowcharts** | **Mermaid** (Markdown/chat) or **`d2`** (PDF figures) | Inline Mermaid in `.md`; `d2` `.png` $\to$ `view_file` for `.tex` |
-| **Interactive calculators / live plots in chat** | Built-in `generative_ui` skill (HTML/SVG/JS) | Self-contained `.html` artifact |
-| **Formal PDF report / workshop manual** | **`tectonic`** + [templates/report.tex](./templates/report.tex) | `.pdf` compiled on-the-fly $\to$ `view_file` final pages |
+| **Level 1 — Quick Check** | Single calculation, part comparison, or qualitative trade-off | Direct chat + 1-line `uv run` check if math is involved. No files. |
+| **Level 2 — Offline HTML Workbench *(Default Personal)*** | Car diagnostics/repairs, circuit bring-up, CAD BOM/tolerances, control trade-offs, workshop runbooks | `calc_and_plot.py` (`uv` / `LTspice -b` / `ngspice -b`) → `wb_data.json` → `scripts/render_workbench.py` → `scripts/visual_audit.py` + `read_file` |
+| **Level 3 — Formal PDF *(Explicit External Hand-In Only)*** | Formal university/client report or fabrication manual requiring a `.pdf` | Level 2 verified metrics/figures + [templates/report.tex](./templates/report.tex) → `latexmk -pdf` (Windows MiKTeX) or `tectonic` (Linux/VM) → `read_file` final PDF pages |
 
 ---
 
 ## 3. Execution Pipeline
 
-### Phase 0: Scope & State Initialization
-- Classify deliverable level:
-  - **Level 1 (Quick calculation / qualitative trade-off):** Answer directly; run a 1-line `uv run` check only if math is involved. No files.
-  - **Level 2 (Technical spec / Markdown + figures):** Create/update `state.md`, run `calc_and_plot.py`, audit figures, deliver Markdown artifact.
-  - **Level 3 (Formal PDF / fabrication manual):** Execute Level 2 + instantiate [templates/report.tex](./templates/report.tex) + compile with `tectonic`.
-- For qualitative + practical field engineering (e.g., fabrication, field operations), anchor decisions to **materials available, failure modes, ergonomics/safety, and BOM**—do not invent unnecessary equations.
+### Phase 0: Scope & Domain Grounding
+- Select the minimum deliverable level (Level 1 / 2 / 3).
+- For practical field/automotive/fabrication work, anchor every recommendation to **observable symptoms, multimeter/gauge test specs, failure modes, safety warnings, fastener torques, and available parts/BOM**—never invent decorative equations where a physical measurement decides the fault.
 
-### Phase 1: Single-Script Verification & Rendering
-- Write `calc_and_plot.py` in `<Artifact Directory>/scratch/` (or `.eng_tmp/` inside a repo).
-- Static check before run: `ruff check <script> --fix`.
-- Execute via `uv run --with <exact-deps> python3 <script>`.
-- Enforce **Max-2 Circuit Breaker**: if a script or compilation fails twice consecutively, stop and diagnose root cause instead of looping.
+### Phase 1: Single-Script Verification & Plotting
+- Place scripts (`calc_and_plot.py`, `.cir` netlists, `wb_data.json`) in `<Artifact Directory>/scratch/` (or `.eng_tmp/` inside a repo).
+- Lint first: `ruff check <script> --fix`.
+- Execute via `uv run --with <exact-deps> python <script>` and/or `LTspice -b -Run <circuit>.cir` (Windows) / `ngspice -b <circuit>.cir` (Linux).
+- Enforce **Max-2 Circuit Breaker**: if a script or simulation fails twice consecutively, stop and diagnose root cause before retrying.
 
-### Phase 2: Visual Audit & Delivery
-- Call `view_file` on all generated figures in **one parallel turn**.
-- If compiling Level 3 PDF:
-  1. Fetch [templates/report.tex](./templates/report.tex) via `get_skill_resources`.
-  2. Populate sections, tables (`booktabs`), and `\includegraphics` paths (forward slashes).
-  3. Compile with `tectonic <file>.tex` (install binary on-demand if missing; see `references/cli_recipes.md`).
-  4. Visually spot-check the compiled PDF via `view_file` to verify page breaks, floats, and figure legibility.
+### Phase 2: Compile HTML Workbench (Level 2) or PDF (Level 3)
+For **Level 2 (HTML Workbench)**, write `<scratch>/wb_data.json` with this schema:
+```json
+{
+  "brand": "ENG-STUDIO · DOMINIO",
+  "title": "Título Técnico Accionable",
+  "subtitle": "Objetivo operativo en 1 línea",
+  "storage_key": "slug-unico-para-localstorage",
+  "has_math": false,
+  "meta": {"Sistema": "...", "Referencia": "..."},
+  "kpis": [
+    {"label": "Métrica / Gate", "value": "14.2 V", "target": "Spec: 13.8–14.4 V", "status": "pass"}
+  ],
+  "sections": [
+    {
+      "id": "sec-1",
+      "title": "1. Diagnóstico Secuencial",
+      "desc": "Opcional",
+      "blocks": [
+        {"type": "callout", "level": "danger", "title": "Seguridad", "text": "..."},
+        {"type": "checklist", "items": [{"id": "c1", "title": "Medir voltaje en bornes", "spec": "12.4–12.7 V", "detail": "Motor apagado."}]},
+        {"type": "diagnostic_tree", "nodes": [{"step": "Test 1", "test": "Voltaje con motor a 2000 RPM", "measure": "13.8–14.4 V", "if_pass": "Alternador OK → pasar a Test 2.", "if_fail": "Revisar puente rectificador / regulador / masa."}]},
+        {"type": "table", "headers": ["Ítem", "Spec / Torque", "Estado"], "rows": [["Perno soporte", "28 N·m", "PASS"]]},
+        {"type": "figure", "path": "plot_300dpi.png", "caption": "Figura verificada"},
+        {"type": "calc", "items": [{"label": "Caída de tensión", "expr": "I * R_cable = 40 A * 0.008 Ω", "result": "0.32 V", "note": "Aceptable (< 0.5 V)."}]}
+      ]
+    }
+  ]
+}
+```
+Compile and visually audit in headless browser:
+```bash
+python "<SKILL_DIR>/scripts/render_workbench.py" <wb_data.json> -o <output.html>
+python "<SKILL_DIR>/scripts/visual_audit.py" <output.html> --out <scratch_dir> --prefix wb --light
+```
+Inspect `<scratch_dir>/wb_dark.png`, `<scratch_dir>/wb_light.png`, and any generated plots in **one parallel `read_file` turn**.
+
+For **Level 3 (Formal PDF)**, instantiate [templates/report.tex](./templates/report.tex), compile via `latexmk -pdf -interaction=nonstopmode` (Windows) or `tectonic` (Linux/VM), and inspect rendered PDF pages via `read_file`.
 
 ---
 
 ## 4. Workspace Hygiene & Tone Firewall
-- **Deliverables** (`.md`, `.tex`, `.pdf`, code comments, figure labels): Strictly objective, rigorous engineering Spanish/English per user language. Zero slang.
-- **Directory discipline:** Keep scripts and intermediate build files in `<Artifact Directory>/scratch/` (or `.eng_tmp/`). Only clean deliverables (`state.md`, figures, final `.md`/`.pdf`) go into the target output directory.
+- **Deliverables** (`.html`, `.md`, `.tex`, `.pdf`, code comments, figure labels): Strictly objective, rigorous engineering Spanish/English matching the user's language. Zero slang.
+- **Directory discipline:** Keep scripts, JSON payloads, audit screenshots, and LaTeX build intermediates inside `<Artifact Directory>/scratch/` (or `.eng_tmp/`). Only clean deliverables (`state.md`, final `.html`/`.pdf`) go into the target output directory.

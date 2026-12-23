@@ -1,102 +1,124 @@
 ---
 name: stem-reel
-description: Generates domain-agnostic, phone-friendly vertical STEM problem-reel PDFs on top of eng-studio for reconstructive pattern recognition and active prediction (ADHD-friendly, zero-maintenance, Spanglish technical contract, locked Cue/Reveal/Mutation/Mixed-Retrieval frames, and targeted gap-patch micro-reels). Use whenever the user wants to learn, drill, deconstruct exam archetypes, build a study reel PDF, or patch broken predictions for any STEM topic (control, circuits, electromagnetics, signals, power systems, physics, mechanics, thermodynamics, math, algorithms).
+description: >-
+  Generates zero-friction Worked-Example Pattern Reels in self-contained HTML for studying
+  university STEM guides, problem sets, past exams, and exercises (calculus, ODEs, physics,
+  electromagnetism, circuits, control). Replaces raw prose notes with Carlson & Bloom's 4-phase
+  flow (Orienting -> Rule Rejection ✕/✓ -> Paper-Style Algebra with explicit \cancel{} and 1:1
+  micro-annotations -> Final Result + Pattern/Check), backed by mandatory SymPy/NumPy
+  verification and headless browser visual audit. Do NOT trigger for formal homework PDFs
+  (use tarea-ingenieria), MATLAB/Simulink modeling (use control-systems-copilot), or practical
+  engineering design/car diagnostics (use eng-studio).
 ---
-# STEM Problem Reel (`stem-reel`)
 
-Domain-agnostic engine for manufacturing **vertical, phone-friendly STEM problem-reel PDFs** designed for **reconstructive, prediction-driven pattern recognition** under zero maintenance.
+# STEM Reel v2.0 (Worked-Example Pattern Compiler)
 
-Delegates all symbolic/numerical math, 300 DPI plotting, parallel visual auditing, `state.md` tracking, and `tectonic` LaTeX compilation to **`eng-studio`**. Always call `lookup_skill("eng-studio")` before entering Phase 2 (Script & Render) if not already loaded.
+Linear, zero-click-friction study engine grounded in **Sweller's Worked-Example Effect (1988)** and **Carlson & Bloom's 4-Phase Cyclic Problem Solving Framework (2005)**. Built to transfer expert pattern recognition and algebraic fluency without interactive quiz gates, walls of prose, or LLM-written CSS slop.
 
----
-
-## 1. Core Cognitive & Structural Invariants (Non-Negotiable)
-
-1. **One Idea / One Decision Per Page:** Never put 2 decisions on one page. *Split diagnostic:* if a page requires algebra to be understood, 2 decisions were packed onto it — split it.
-2. **Hard Anti-Cheat Page Breaks:** The answer/reveal NEVER shares a page with the prediction prompt. Page break = forced pause; scroll = reveal.
-3. **Visual First, Algebra Last & Minimal:** Diagrams carry the state and movement. Formulas appear only AFTER the user already expects the movement.
-4. **Pixel-Locked Before/After Diagrams:** Every Cue/Reveal and Mutation Cue/Reveal figure pair MUST use identical `figsize`, `xlim`, `ylim`, aspect ratio, ticks, and margins (`bbox_inches=None`, fixed `subplots_adjust`). The eye must see ONLY what moved. See [references/reel_plot_spec.md](./references/reel_plot_spec.md).
-5. **Template Lock:** Never alter archetype page order or reveal slot names (`Cue:`, `Movement:`, `Rejected:`, `Sanity check:`). Zero cognitive load spent decoding layout.
-6. **Rejected Alternative Mandatory:** Every Reveal explicitly names what competing method/movement was rejected and WHY.
-7. **Qualitative Sanity Check First:** Train catching physically/mathematically impossible answers before numbers.
-8. **Short Lines & Linear Flow Only:** Max 3 lines per text block. Strictly linear consumption — zero cross-references ("ver pág. X"), zero optional branches.
-9. **Finite Visible Progress Footer:** Every page displays progress (e.g., `Archetype 2 de 5  |  Página 14 de 49`).
-10. **Zero Maintenance / Zero Storage / No Socratic Loops:** Never ask the user to take notes, maintain Anki/Obsidian, do paper exercises while reading, choose what to study next, or keep a summary. Do not act as an interactive chat tutor during consumption.
-11. **Spanglish Technical Contract (Explicit Override):** Unlike formal `eng-studio` reports, `stem-reel` PDFs strictly follow [references/language_contract.md](./references/language_contract.md) — direct informal Spanish connectors + untranslated English technical nouns, zero textbook verbosity, zero motivational fluff.
+*(Let `<SKILL_DIR>` denote the installed directory of this `SKILL.md` file.)*
 
 ---
 
-## 2. Locked Document Architecture
+## 1. Non-Negotiable Invariants
 
-Build the PDF with [templates/reel.tex](./templates/reel.tex) (vertical phone page `110mm x 185mm`, sans-serif, `RaggedRight`).
-
-### Part 1 — Archetype Map (Exactly 1 Page)
-- 4 to 6 archetypes covering ~80–90% of exam variants.
-- Each card contains ONLY: **Archetype Name** + **Trigger Cue** + **Mini Thumbnail**. Nothing else.
-
-### Part 2 — Archetype Loop (Repeat Exact 7-Page Sequence for Archetype $i = 1 \dots N$)
-1. **CUE PAGE:** Problem/diagram in initial state ONLY + 1 prediction question in a box. Stop.
-2. **REVEAL PAGE:** Identical-scale diagram AFTER movement + fixed 4-slot reveal (max 3 short lines per slot):
-   - `Cue:`
-   - `Movement:`
-   - `Rejected:`
-   - `Sanity check:`
-3. **WHY PAGE:** The exact expert exam question that triggers this step + qualitative sanity check heuristic. Zero derivation. Minimal formula only if needed after movement is expected.
-4. **MUTATION CUE PAGE:** Same archetype, ONE single parameter/condition changed (explicitly flagged) + prediction question. Stop.
-5. **MUTATION REVEAL PAGE:** Identical-scale diagram after mutated movement + exact same 4-slot reveal (`Cue / Movement / Rejected / Sanity check`).
-6. **RECOGNITION CUE PAGE:** 3 mini-cues interleaved with prior archetypes (for Archetype 1: 2 disguised variants of Archetype 1 + 1 contrast trap from the Map). Prompt: name ONLY the archetype + first movement. Stop.
-7. **RECOGNITION REVEAL PAGE:** Answers for all 3 mini-cues (Archetype + first movement + discriminator).
-
-### Part 3 — Final Mixed Retrieval (20 Pages: 10 Cue + 10 Reveal Alternating)
-- 10 disguised/mutated cues spanning all archetypes, **one cue per page**.
-- Prompt: predict ONLY the **first 2 movements** (no full solutions).
-- Each Cue page is immediately followed by its dedicated single Reveal page (`Archetype + Cue:`, `Move 1:`, `Move 2:`, `Rejected trap:`).
+1. **Zero Click Gates / Zero Forced Prediction:** Never hide solutions behind tap-to-reveal buttons, forced quizzes, or conversational sparring. Every card flows linearly top-to-bottom for rapid visual pattern imprinting.
+2. **Frozen Template, Verified Data Only:** Never author HTML/CSS from scratch per run. Emit a clean, verified JSON payload and compile it strictly through [scripts/render_reel.py](./scripts/render_reel.py).
+3. **4-Phase Card Anatomy (Carlson & Bloom, 2005 — Table VII):**
+   - **Orienting:** Group exercises into **3–5 Pattern Families** (`families`) + color-code active variables (`\textcolor{#38bdf8}{...}`) vs frozen constants (`\textcolor{#64748b}{...}`) inside the math. Embed cropped source figures (`figure`) when geometry/circuits matter.
+   - **Planning (*Conjecture–Imagine–Evaluate*):** Stage 1 (`rules`) explicitly lists **rejected approaches (`chosen: false`)** with why they fail or bloat algebra, followed by the **winning approach (`chosen: true`)**.
+   - **Executing (Paper-Style Algebra):** Stage 2 (`derivations`) writes every intermediate step as on an exam sheet—**zero symbolic shortcuts**, explicit rose cancellations (`\cancel{...}`), and a **1:1 micro-annotation (`note`, ≤18 words)** directly underneath each equation line.
+   - **Checking:** Stage 3 (`result`) boxes the final answer, paired with a 1-line `takeaway` (**PATRÓN**), optional 1-line `check` (dimensional/limit/symmetry sanity shortcut), and optional 1-line `cas` (**only** if the user explicitly requests TI-Nspire CX CAS).
+4. **Deterministic Verifier Gate Before Rendering:** Every symbolic derivative, integral, ODE, matrix, transfer function, or numerical evaluation **must** be verified in Python (`sympy` / `numpy` / `scipy` / `control`) via `uv run --project "<SKILL_DIR>"` **before** calling `render_reel.py`.
+5. **KaTeX Hygiene (Hard Rule):** Always use `\textcolor{#38bdf8}{x}` / `\textcolor{#64748b}{c}` (2-arg scoped macro). **Never** use bare `\color{#hex}{...}` (KaTeX treats `\color` as a switch that leaks across the rest of the expression; `render_reel.py` rejects it automatically). Wrap inline math inside Spanish notes (`note`, `why`, `title`, `takeaway`) with `$ ... $` so KaTeX typesets symbols cleanly.
+6. **Closed-Loop Visual Audit:** After generating the `.html`, capture dark/light screenshots via [scripts/visual_audit.py](./scripts/visual_audit.py) and inspect them in parallel with `read_file`. Fix any clipped math, broken symbols, or layout defects before delivering to the user.
 
 ---
 
-## 3. Mandatory 6-Step Execution Workflow
+## 2. Execution Pipeline
 
-Follow this sequence strictly. Never skip Step 1's approval gate.
+### Step 0: Source Ingestion (PDFs, Slides, Images)
+- **Never** extract math or tables blindly with plain `PyMuPDF` text dumps.
+- **Short PDFs ($\le 25$ pages) or images:** Read directly with native multimodal vision (`read_file` with `ContentLayers: ["page_image"]`).
+- **Long PDFs ($> 25$ pages):** Use [scripts/pdf_router.py](./scripts/pdf_router.py) via the skill's `uv` project:
+  ```bash
+  uv run --project "<SKILL_DIR>" python "<SKILL_DIR>/scripts/pdf_router.py" probe <pdf>
+  # Then toc / search / slice <p1> <p2> <out.pdf> -> inspect sliced pages via read_file
+  ```
+- **Surgical Diagram Cropping:** When an exercise contains an indispensable geometric, free-body, or circuit diagram, crop it via `pdf_router.py render` + `pdf_router.py crop` and pass the PNG path in the exercise's `"figure"` field (`render_reel.py` embeds it automatically as base64).
+- **TI-Nspire CX CAS (Conditional Only):** Load [references/ti_nspire_cas.md](./references/ti_nspire_cas.md) **only** if the user mentions TI-Nspire / CAS. Populate the optional `"cas"` 1-line field with verified atomic commands (never monolithic `Prgm` blocks).
 
-### Step 1 — Scope & Archetype Map Gate (HARD STOP)
-- Required scope inputs: `Topic`, `Ramo / estilo de prueba`, `Entra`, `No entra` (+ optional course-local term exceptions such as `LGR`, `Thévenin`). If any are missing, ask ONLY for those in a compact 4-bullet list. Never ask how the user learns.
-- **Do NOT follow textbook chapter order.** Reconstruct the domain from **exam problem cues and expert decision chains** (classification cue $\to$ trigger question $\to$ dependency order $\to$ rejected paths $\to$ physical/math sanity bounds).
-- Present **ONLY** the proposed **Archetype Map** in a compact table: `Archetype | Trigger Cue | Decision Trained | Primary Rejected Trap`.
-- **STOP and wait for user OK or scope correction** before writing any script or compiling any PDF.
+### Step 1: Symbolic Verification Gate
+Write a compact verification script in `<Artifact Directory>/scratch/verify_reel.py` and execute it:
+```bash
+ruff check <verify_script.py>
+uv run --project "<SKILL_DIR>" python <verify_script.py>
+```
+Verify **100% pass** (symbolic equivalence `simplify(lhs - rhs) == 0` or numerical parity within tolerance) before authoring the JSON payload. Enforce the **Max-2 Circuit Breaker**: if verification fails twice on an exercise, re-read the source image/PDF at high resolution before guessing.
 
-### Step 2 — Single-Script Truth & Visual Audit (via `eng-studio`)
-1. Initialize/update `state.md` in the working/artifact scratch folder storing: `Scope`, `Approved Archetype Map`, `Course Term Exceptions`, and an empty `Session Error Log` table.
-2. Fetch [references/language_contract.md](./references/language_contract.md) and [references/reel_plot_spec.md](./references/reel_plot_spec.md) via `get_skill_resources`.
-3. Write ONE Python script (`build_reel_assets.py`) executed via `uv run --with <exact-deps>` (`numpy,scipy,matplotlib,sympy` + domain libs like `control`, `schemdraw` as needed) that:
-   - Computes and verifies every symbolic/numerical example, mutation, and sanity bound (prints compact PASS/FAIL table to stdout).
-   - Exports all Map thumbnails + all pixel-locked Cue/Reveal/Mutation/Mixed figures at 300 DPI.
-4. Run `ruff check build_reel_assets.py --fix`, execute via `uv run`, and inspect generated `.png` pairs in **one parallel turn** via `view_file` (confirming identical axes/framing between Before & After, high legibility, zero clipped labels).
+### Step 2: Emit Verified JSON & Compile HTML
+Write `<Artifact Directory>/scratch/reel_data.json` adhering to this exact schema:
+```json
+{
+  "brand": "CURSO · TALLER X (SYMPY VERIFIED)",
+  "title": "Tema — Scroll de Patrones",
+  "subtitle": "Lectura lineal sin clics ni pausas...",
+  "conventions": ["Opcional (máx. 3 líneas): convenciones de signo/coordenadas de la cátedra"],
+  "families": [
+    {"id": "f1", "title": "1. Nombre del Patrón", "desc": "Criterio de disparo en 1 línea", "nums": [1, 2]}
+  ],
+  "exercises": [
+    {
+      "num": 1,
+      "family": "f1",
+      "badge": "Etiqueta corta",
+      "is_boss": false,
+      "prompt": "f(x,y) = ...",
+      "figure": "optional/cropped_diagram.png",
+      "figure_caption": "optional caption",
+      "rules": [
+        {"chosen": false, "name": "Enfoque descartado", "why": "Por qué falla o mete pasos inútiles."},
+        {"chosen": true, "name": "Enfoque ganador", "why": "Por qué colapsa el problema."}
+      ],
+      "derivations": [
+        {
+          "title": "Sub-bloque (opcional, admite $math$)",
+          "steps": [
+            {"tex": "f_x = \\textcolor{#64748b}{c} \\cdot \\frac{\\partial}{\\partial x}(\\textcolor{#38bdf8}{x^2})", "note": "Explicación 1:1 en $\\le 18$ palabras."}
+          ]
+        }
+      ],
+      "result": ["f_x = 2cx"],
+      "takeaway": "Regla de examen en 1 línea.",
+      "check": "Opcional: chequeo rápido de unidades, límite o simetría.",
+      "cas": "Opcional (solo si piden CAS): comando directo TI-Nspire en 1 línea."
+    }
+  ]
+}
+```
+Compile to the target `.html` path:
+```bash
+python "<SKILL_DIR>/scripts/render_reel.py" <reel_data.json> -o <output.html>
+```
 
-### Step 3 — Compile & Visually Audit PDF Reel
-1. Fetch [templates/reel.tex](./templates/reel.tex) via `get_skill_resources`.
-2. Populate all pages using the template's locked page macros (`\CuePage`, `\RevealPage`, `\WhyPage`, `\MutationCuePage`, `\MutationRevealPage`, `\RecognitionCuePage`, `\RecognitionRevealPage`, `\MixedCuePage`, `\MixedRevealPage`).
-3. Compile via `tectonic` (install on-demand per `eng-studio` `cli_recipes.md` if absent).
-4. Spot-check rendered PDF pages via `view_file` to verify:
-   - Zero pages with 2 decisions or overflow spilling onto blank/orphan pages.
-   - Zero reveal text leaking onto a cue page.
-   - Footer `Página P de T` resolved cleanly.
-   - Spanglish contract respected (zero banned textbook translations, max 3 lines/block).
-5. Deliver the PDF cleanly without textbook explanations or follow-up chat quizzes.
+### Step 3: Headless Browser Visual Audit
+Run [scripts/visual_audit.py](./scripts/visual_audit.py) on the generated HTML (top viewport + any complex/boss exercise isolated via `--section ej-<N> --light`):
+```bash
+python "<SKILL_DIR>/scripts/visual_audit.py" <output.html> --out <scratch_dir> --prefix reel_top
+python "<SKILL_DIR>/scripts/visual_audit.py" <output.html> --out <scratch_dir> --prefix reel_boss --section ej-11 --light
+```
+Inspect the generated PNGs in parallel via `read_file`. Check strictly for:
+- Scoped `\textcolor` (zero color leaks across terms)
+- Rose `\cancel{}` slashes legible and aligned
+- Zero phantom vertical scrollbars on tall fractions
+- Clean contrast in both dark and light themes
 
-### Step 4 — Silent Linear Consumption
-- The user consumes the PDF offline on phone/laptop. Do not prompt for notes, reflections, or interactive Socratic loops.
+---
 
-### Step 5 — Gap-Patch Mode & Session Error Log
-When the user returns reporting specific broken predictions (e.g., *"en mutation de archetype 2 predije X y no"* or *"no supe distinguir método A vs B"*):
-1. **NEVER regenerate the full PDF.**
-2. Update `Session Error Log` in `state.md`:
-   `| # | Cue / Disguise | Broken Prediction | Correct Movement & Discriminator | Passed 2x? |`
-3. Generate ONLY a compact **Patch Reel PDF** (`patch_01.pdf`, `patch_02.pdf`, ...) containing:
-   - Disguised framings of the exact failed cue(s),
-   - Single-variable mutations around the failure boundary,
-   - Side-by-side contrast cues (Archetype A vs Archetype B),
-   using the exact same `\CuePage` / `\RevealPage` macros and `Gap Patch` progress footer, until the user nails each gap **twice**.
+## 3. Scaling to Massive Guides ($\ge 12$ Long Multi-Part Problems)
+For short/medium guides (1–18 concise exercises), solve and verify in a single clean pass. For massive multi-part exams ($\ge 12$ long physics/control/EM problems), fan out independent problem slices via `run_workflow` (each worker verifies its slice with SymPy and writes a JSON fragment), then merge into one `reel_data.json` and compile deterministically via `render_reel.py` without an LLM rewriting the verified math.
 
-### Step 6 — Closure (Zero Storage)
-- Once the user classifies archetypes from cues, predicts the first 2 movements on mixed retrieval, and clears Error Log items 2x, declare the topic **closed**.
-- **Do NOT generate a summary, cheatsheet, or archive note.** The pattern library lives in the user's head, not in storage.
+---
+
+## 4. Tone & Hygiene Firewall
+- **HTML deliverable text:** Crisp, objective technical Spanish/English matching the user's course. Zero slang, zero motivational fluff, zero decorative emojis.
+- **Scratch discipline:** Keep `verify_reel.py`, `reel_data.json`, cropped temp pages, and audit PNGs inside `<Artifact Directory>/scratch/`; write only the final clean `.html` to the user's target output directory.
