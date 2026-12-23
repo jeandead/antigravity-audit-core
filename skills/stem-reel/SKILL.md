@@ -95,9 +95,9 @@ Write `<Artifact Directory>/scratch/reel_data.json` adhering to this exact schem
   ]
 }
 ```
-Compile to the target `.html` path:
+Compile to the target `.html` path (pass `--offline` to inline KaTeX CSS/JS/WOFF2 fonts for zero-network / WhatsApp local viewing):
 ```bash
-python "<SKILL_DIR>/scripts/render_reel.py" <reel_data.json> -o <output.html>
+python "<SKILL_DIR>/scripts/render_reel.py" <reel_data.json> -o <output.html> [--offline]
 ```
 
 ### Step 3: Headless Browser Visual Audit

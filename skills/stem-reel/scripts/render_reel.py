@@ -17,8 +17,53 @@ import mimetypes
 import pathlib
 import re
 import sys
+import urllib.request
 
 BARE_COLOR_RE = re.compile(r"(?<!text)\\color\{")
+KATEX_VERSION = "0.16.11"
+KATEX_CDN_BASE = f"https://cdn.jsdelivr.net/npm/katex@{KATEX_VERSION}/dist/"
+
+
+def build_katex_head(offline: bool) -> str:
+    """Return KaTeX <head> tags: CDN links by default, or cached inline CSS/JS/WOFF2 for --offline."""
+    if not offline:
+        return (
+            f'  <link rel="stylesheet" href="{KATEX_CDN_BASE}katex.min.css" crossorigin="anonymous" />\n'
+            f'  <script defer src="{KATEX_CDN_BASE}katex.min.js" crossorigin="anonymous"></script>\n'
+            f'  <script defer src="{KATEX_CDN_BASE}contrib/auto-render.min.js" crossorigin="anonymous"></script>'
+        )
+
+    cache_file = pathlib.Path.home() / ".cache" / "stem-reel" / f"katex-{KATEX_VERSION}-inline.html"
+    if cache_file.is_file():
+        return cache_file.read_text(encoding="utf-8")
+
+    def _fetch(rel_path: str) -> bytes:
+        with urllib.request.urlopen(KATEX_CDN_BASE + rel_path, timeout=30) as resp:
+            return resp.read()
+
+    css = _fetch("katex.min.css").decode("utf-8")
+    katex_js = _fetch("katex.min.js").decode("utf-8")
+    autorender_js = _fetch("contrib/auto-render.min.js").decode("utf-8")
+
+    # Keep only WOFF2 font faces (supported by all modern browsers) to minimize single-file size
+    css = re.sub(r",url\(fonts/[^)]+\.(?:woff|ttf)\)format\([^)]+\)", "", css)
+    font_cache: dict[str, str] = {}
+
+    def _inline_woff2(match: re.Match[str]) -> str:
+        fname = match.group(1)
+        if fname not in font_cache:
+            font_cache[fname] = base64.b64encode(_fetch(f"fonts/{fname}")).decode("ascii")
+        return f"url(data:font/woff2;base64,{font_cache[fname]})"
+
+    css = re.sub(r"url\(fonts/([^)]+\.woff2)\)", _inline_woff2, css)
+    snippet = f"  <style>{css}</style>\n  <script>{katex_js}</script>\n  <script>{autorender_js}</script>"
+
+    try:
+        cache_file.parent.mkdir(parents=True, exist_ok=True)
+        cache_file.write_text(snippet, encoding="utf-8")
+    except OSError:
+        pass
+    return snippet
 
 
 def embed_figure(fig_ref: str, base_dir: pathlib.Path) -> str:
@@ -186,7 +231,7 @@ def render_card(ex: dict, base_dir: pathlib.Path) -> str:
     </article>"""
 
 
-def build_html(data: dict, base_dir: pathlib.Path) -> str:
+def build_html(data: dict, base_dir: pathlib.Path, offline: bool = False) -> str:
     ex_by_num = {e["num"]: e for e in data["exercises"]}
     brand = html.escape(data.get("brand", "STEM REEL v2 · SYMPY VERIFIED"))
     title = html.escape(data["title"])
@@ -235,15 +280,15 @@ def build_html(data: dict, base_dir: pathlib.Path) -> str:
         f"Orden {min(int_nums)}→{max(int_nums)}" if len(int_nums) == len(data["exercises"]) else "Orden original"
     )
 
+    katex_head = build_katex_head(offline)
+
     return f"""<!DOCTYPE html>
 <html lang="es" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{title}</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+{katex_head}
   <style>
     :root {{
       --bg: #0b0f17;
@@ -781,6 +826,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Compile verified JSON into a stem-reel v2.0 HTML page.")
     parser.add_argument("input_json", type=pathlib.Path, help="Verified reel JSON payload.")
     parser.add_argument("-o", "--output", type=pathlib.Path, required=True, help="Target HTML output path.")
+    parser.add_argument(
+        "--offline",
+        action="store_true",
+        help="Inline KaTeX CSS/JS and WOFF2 fonts (cached locally) for 100%% offline / WhatsApp rendering.",
+    )
     args = parser.parse_args()
 
     if not args.input_json.is_file():
@@ -795,7 +845,7 @@ def main() -> int:
             print(f"  - {err}", file=sys.stderr)
         return 1
 
-    out_html = build_html(data, args.input_json.parent)
+    out_html = build_html(data, args.input_json.parent, offline=args.offline)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(out_html, encoding="utf-8")
     print(
