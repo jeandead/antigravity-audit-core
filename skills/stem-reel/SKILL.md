@@ -1,16 +1,7 @@
 ---
 name: stem-reel
-description: >-
-  Generates zero-friction Worked-Example Pattern Reels in self-contained HTML for studying
-  university STEM guides, problem sets, past exams, and exercises (calculus, ODEs, physics,
-  electromagnetism, circuits, control). Replaces raw prose notes with Carlson & Bloom's 4-phase
-  flow (Orienting -> Rule Rejection ✕/✓ -> Paper-Style Algebra with explicit \cancel{} and 1:1
-  micro-annotations -> Final Result + Pattern/Check), backed by mandatory SymPy/NumPy
-  verification and headless browser visual audit. Do NOT trigger for formal homework PDFs
-  (use tarea-ingenieria), MATLAB/Simulink modeling (use control-systems-copilot), or practical
-  engineering design/car diagnostics (use eng-studio).
+description: Generates zero-friction Worked-Example Pattern Reels in self-contained HTML for studying university STEM guides, problem sets, past exams, and exercises (calculus, ODEs, physics, electromagnetism, circuits, control). Replaces raw prose notes with Carlson & Bloom's 4-phase flow (Orienting -> Rule Rejection ✕/✓ -> Paper-Style Algebra with explicit \cancel{} and 1:1 micro-annotations -> Final Result + Pattern/Check), backed by mandatory SymPy/NumPy verification and headless browser visual audit. Do NOT trigger for formal homework PDFs (use tarea-ingenieria), MATLAB/Simulink modeling (use control-systems-copilot), or practical engineering design/car diagnostics (use eng-studio).
 ---
-
 # STEM Reel v2.0 (Worked-Example Pattern Compiler)
 
 Linear, zero-click-friction study engine grounded in **Sweller's Worked-Example Effect (1988)** and **Carlson & Bloom's 4-Phase Cyclic Problem Solving Framework (2005)**. Built to transfer expert pattern recognition and algebraic fluency without interactive quiz gates, walls of prose, or LLM-written CSS slop.
@@ -31,6 +22,10 @@ Linear, zero-click-friction study engine grounded in **Sweller's Worked-Example 
 4. **Deterministic Verifier Gate Before Rendering:** Every symbolic derivative, integral, ODE, matrix, transfer function, or numerical evaluation **must** be verified in Python (`sympy` / `numpy` / `scipy` / `control`) via `uv run --project "<SKILL_DIR>"` **before** calling `render_reel.py`.
 5. **KaTeX Hygiene (Hard Rule):** Always use `\textcolor{#38bdf8}{x}` / `\textcolor{#64748b}{c}` (2-arg scoped macro). **Never** use bare `\color{#hex}{...}` (KaTeX treats `\color` as a switch that leaks across the rest of the expression; `render_reel.py` rejects it automatically). Wrap inline math inside Spanish notes (`note`, `why`, `title`, `takeaway`) with `$ ... $` so KaTeX typesets symbols cleanly.
 6. **Closed-Loop Visual Audit:** After generating the `.html`, capture dark/light screenshots via [scripts/visual_audit.py](./scripts/visual_audit.py) and inspect them in parallel with `read_file`. Fix any clipped math, broken symbols, or layout defects before delivering to the user.
+
+---
+
+**Skill Handoff:** If invoked on a practical/empirical case with no derivation to study (maintenance guide, diagnosis, runbook, operating rules), state the handoff in one line and use `eng-studio` (Level 2 workbench). This skill keeps its 4-phase study template unchanged. Rejected rules render as red ✕ + bold red text (no strikethrough); `\cancel{}` in algebra is unaffected.
 
 ---
 
@@ -95,9 +90,9 @@ Write `<Artifact Directory>/scratch/reel_data.json` adhering to this exact schem
   ]
 }
 ```
-Compile to the target `.html` path:
+Compile to the target `.html` path (pass `--offline` to inline KaTeX CSS/JS/WOFF2 fonts for zero-network / WhatsApp local viewing):
 ```bash
-python "<SKILL_DIR>/scripts/render_reel.py" <reel_data.json> -o <output.html>
+python "<SKILL_DIR>/scripts/render_reel.py" <reel_data.json> -o <output.html> [--offline]
 ```
 
 ### Step 3: Headless Browser Visual Audit
