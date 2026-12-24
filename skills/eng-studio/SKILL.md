@@ -3,7 +3,8 @@ name: eng-studio
 description: >-
   Practical multidisciplinary engineering workbench (Windows, Linux, macOS) for designing,
   simulating, and diagnosing mechanical/CAD assemblies, electrical circuits (LTspice/ngspice),
-  control systems, and automotive troubleshooting/repairs. Enforces Single-Script Truth via
+  control systems, automotive troubleshooting/repairs, and any practical/empirical field guide
+  (ownership/maintenance guides, runbooks, do/don't operating rules). Enforces Single-Script Truth via
   uv/Python, state persistence, parallel visual auditing, offline-first Semantic HTML
   Workbenches (checklists with persistent localStorage, diagnostic decision trees, BOM/torque
   tables, base64 300 DPI figures), and LaTeX PDFs (latexmk/tectonic) strictly for formal
@@ -34,6 +35,10 @@ High-density execution protocol for practical mechanical, electrical, control, s
 
 ---
 
+7. **Skill Handoff:** If the request is studying a university course (problem sets, past exams, symbolic derivations to master), hand off to `stem-reel`. If invoked via `/eng-studio` on such a case, state the handoff in one line and proceed with `stem-reel`. Ephemeral in-chat widgets belong to `generative_ui`, never to a deliverable.
+
+---
+
 ## 2. Deliverable Routing Matrix (Cross-Platform)
 
 Fetch [references/cli_recipes.md](./references/cli_recipes.md) only when verifying exact CLI flags or OS-specific snippets.
@@ -41,7 +46,7 @@ Fetch [references/cli_recipes.md](./references/cli_recipes.md) only when verifyi
 | Level / Artifact | When to Use | Toolchain & Audit Path |
 | :--- | :--- | :--- |
 | **Level 1 — Quick Check** | Single calculation, part comparison, or qualitative trade-off | Direct chat + 1-line `uv run` check if math is involved. No files. |
-| **Level 2 — Offline HTML Workbench *(Default Personal)*** | Car diagnostics/repairs, circuit bring-up, CAD BOM/tolerances, control trade-offs, workshop runbooks | `calc_and_plot.py` (`uv` / `LTspice -b` / `ngspice -b`) → `wb_data.json` → `scripts/render_workbench.py` → `scripts/visual_audit.py` + `read_file` |
+| **Level 2 — Offline HTML Workbench *(Default Personal)*** | Practical guides for non-technical owners, car diagnostics/repairs, circuit bring-up, CAD BOM/tolerances, control trade-offs, workshop runbooks | `calc_and_plot.py` (`uv` / `LTspice -b` / `ngspice -b`) → `wb_data.json` → `scripts/render_workbench.py` → `scripts/visual_audit.py` + `read_file` |
 | **Level 3 — Formal PDF *(Explicit External Hand-In Only)*** | Formal university/client report or fabrication manual requiring a `.pdf` | Level 2 verified metrics/figures + [templates/report.tex](./templates/report.tex) → `latexmk -pdf` (Windows MiKTeX) or `tectonic` (Linux/VM) → `read_file` final PDF pages |
 
 ---
@@ -67,6 +72,9 @@ For **Level 2 (HTML Workbench)**, write `<scratch>/wb_data.json` with this schem
   "subtitle": "Objetivo operativo en 1 línea",
   "storage_key": "slug-unico-para-localstorage",
   "has_math": false,
+  "progress_bar": true,
+  "print_button": true,
+  "footer": "Fuentes: manual del propietario p. X; datasheet Y.",
   "meta": {"Sistema": "...", "Referencia": "..."},
   "kpis": [
     {"label": "Métrica / Gate", "value": "14.2 V", "target": "Spec: 13.8–14.4 V", "status": "pass"}
@@ -79,7 +87,8 @@ For **Level 2 (HTML Workbench)**, write `<scratch>/wb_data.json` with this schem
       "blocks": [
         {"type": "callout", "level": "danger", "title": "Seguridad", "text": "..."},
         {"type": "checklist", "items": [{"id": "c1", "title": "Medir voltaje en bornes", "spec": "12.4–12.7 V", "detail": "Motor apagado."}]},
-        {"type": "diagnostic_tree", "nodes": [{"step": "Test 1", "test": "Voltaje con motor a 2000 RPM", "measure": "13.8–14.4 V", "if_pass": "Alternador OK → pasar a Test 2.", "if_fail": "Revisar puente rectificador / regulador / masa."}]},
+        {"type": "do_dont", "title": "Subsistema", "tag": "Motor", "critical": true, "items": [{"do": true, "title": "Acción correcta", "why": "Motivo"}, {"do": false, "title": "Acción prohibida", "why": "Consecuencia"}], "rule": "Regla de oro en 1 línea", "check": "Verificación observable"},
+        {"type": "diagnostic_tree", "pass_label": "SÍ →", "fail_label": "NO →", "nodes": [{"step": "Test 1", "test": "Voltaje con motor a 2000 RPM", "measure": "13.8–14.4 V", "if_pass": "Alternador OK → pasar a Test 2.", "if_fail": "Revisar puente rectificador / regulador / masa."}]},
         {"type": "table", "headers": ["Ítem", "Spec / Torque", "Estado"], "rows": [["Perno soporte", "28 N·m", "PASS"]]},
         {"type": "figure", "path": "plot_300dpi.png", "caption": "Figura verificada"},
         {"type": "calc", "items": [{"label": "Caída de tensión", "expr": "I * R_cable = 40 A * 0.008 Ω", "result": "0.32 V", "note": "Aceptable (< 0.5 V)."}]}
@@ -88,6 +97,8 @@ For **Level 2 (HTML Workbench)**, write `<scratch>/wb_data.json` with this schem
   ]
 }
 ```
+`do_dont` rejected items render as a red ✕ with bold red text (no strikethrough, for readability). For new case types, fetch [references/composition_patterns.md](./references/composition_patterns.md) to choose block order by audience; do not invent new CSS.
+
 Compile and visually audit in headless browser:
 ```bash
 python "<SKILL_DIR>/scripts/render_workbench.py" <wb_data.json> -o <output.html>
