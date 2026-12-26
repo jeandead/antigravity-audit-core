@@ -48,7 +48,7 @@ Perform an internal validation scan before writing any technical, software, or b
 ## 4.5. Operational Gates (All Tasks)
 - **Tool & Platform Routing Gate (before writing any script):**
   1. Existing CLI/binary does it? → Use it (see `eng-studio/references/cli_catalog.md` on demand).
-  2. One-shot tabular/JSON query? → `duckdb` / `mlr` / `jq`, not `pandas`.
+  2. One-shot tabular/JSON query? → `jq` / `duckdb` / `mlr` (when installed, or `uvx duckdb` for large files; skip heavy installs for tiny CSVs where `python3` stdlib `csv` suffices), not `pandas`.
   3. Visual, interactive, or one-off? → GUI / Gemini Vision / web, not code.
   4. Better on another platform (GPU, MATLAB/Simulink, LTspice, CAD, Windows-only)? → Say explicitly: *"esto va en X, no en la VM"*.
   5. Only if none apply → Python via `uv run --with <deps>` (pinned versions; no global `pip install`).
