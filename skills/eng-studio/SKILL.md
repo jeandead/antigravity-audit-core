@@ -17,6 +17,7 @@ description: >-
 High-density execution protocol for practical mechanical, electrical, control, software, and automotive engineering across Windows and Linux/macOS hosts. Separates verified engineering truth (`uv`/Python + `LTspice`/`ngspice`) from frozen presentation templates (offline-first HTML Workbench by default; LaTeX PDF only for formal external hand-ins).
 
 *(Let `<SKILL_DIR>` denote the installed directory of this `SKILL.md` file.)*
+*(Antigravity surface tool mapping: use `view_file` on Remote VM or `read_file` on Desktop/IDE/CLI for native image/PDF inspection — pass `ContentLayers: ["page_image"]` only if present in the active tool schema.)*
 
 ---
 
@@ -30,7 +31,7 @@ High-density execution protocol for practical mechanical, electrical, control, s
    - Guarantees **1:1 numerical parity** across text, tables, HTML blocks, and plots.
 3. **Metric Gate Before Delivery:** If a computed metric violates a physical/safety constraint (e.g., thermal overload, phase margin $< 45^\circ$, insufficient safety factor, voltage drop out of spec), fix the design before generating the workbench or PDF.
 4. **Offline-First HTML Workbench (Zero AI-Slop CSS):** Never write ad-hoc Tailwind/CSS styling per run. For personal engineering specs, circuit bring-up guides, CAD BOMs, or garage automotive diagnostics, emit a verified JSON payload and compile via [scripts/render_workbench.py](./scripts/render_workbench.py). Local figures embed as base64 data URIs; external CDNs are omitted unless `has_math: true`.
-5. **Parallel Visual Audit:** After generating plots or HTML workbenches, inspect **all generated `.png` figures and headless browser screenshots ([scripts/visual_audit.py](./scripts/visual_audit.py)) in one parallel turn** using `read_file`. Fix clipped labels, overlapping callouts, or layout defects before delivering.
+5. **Parallel Visual Audit:** After generating plots or HTML workbenches, inspect **all generated `.png` figures and headless browser screenshots ([scripts/visual_audit.py](./scripts/visual_audit.py)) in one parallel turn** using `view_file` / `read_file`. Fix clipped labels, overlapping callouts, or layout defects before delivering.
 6. **Python First, GUI Delivery:** Never generate brittle binary GUI files blindly (Simulink `.slx`, proprietary 3D CAD binaries). Validate 100% in Python/SPICE first, then deliver verified plots/HTML Workbench or a surgical Blueprint + parameter script.
 
 ---
@@ -46,8 +47,8 @@ Fetch [references/cli_recipes.md](./references/cli_recipes.md) only when verifyi
 | Level / Artifact | When to Use | Toolchain & Audit Path |
 | :--- | :--- | :--- |
 | **Level 1 — Quick Check** | Single calculation, part comparison, or qualitative trade-off | Direct chat + 1-line `uv run` check if math is involved. No files. |
-| **Level 2 — Offline HTML Workbench *(Default Personal)*** | Practical guides for non-technical owners, car diagnostics/repairs, circuit bring-up, CAD BOM/tolerances, control trade-offs, workshop runbooks | `calc_and_plot.py` (`uv` / `LTspice -b` / `ngspice -b`) → `wb_data.json` → `scripts/render_workbench.py` → `scripts/visual_audit.py` + `read_file` |
-| **Level 3 — Formal PDF *(Explicit External Hand-In Only)*** | Formal university/client report or fabrication manual requiring a `.pdf` | Level 2 verified metrics/figures + [templates/report.tex](./templates/report.tex) → `latexmk -pdf` (Windows MiKTeX) or `tectonic` (Linux/VM) → `read_file` final PDF pages |
+| **Level 2 — Offline HTML Workbench *(Default Personal)*** | Practical guides for non-technical owners, car diagnostics/repairs, circuit bring-up, CAD BOM/tolerances, control trade-offs, workshop runbooks | `calc_and_plot.py` (`uv` / `LTspice -b` / `ngspice -b`) → `wb_data.json` → `scripts/render_workbench.py` → `scripts/visual_audit.py` + `view_file` / `read_file` |
+| **Level 3 — Formal PDF *(Explicit External Hand-In Only)*** | Formal university/client report or fabrication manual requiring a `.pdf` | Level 2 verified metrics/figures + [templates/report.tex](./templates/report.tex) → `latexmk -pdf` (Windows MiKTeX) or `tectonic` (Linux/VM) → `view_file` / `read_file` final PDF pages |
 
 ---
 
@@ -104,9 +105,9 @@ Compile and visually audit in headless browser:
 python "<SKILL_DIR>/scripts/render_workbench.py" <wb_data.json> -o <output.html>
 python "<SKILL_DIR>/scripts/visual_audit.py" <output.html> --out <scratch_dir> --prefix wb --light
 ```
-Inspect `<scratch_dir>/wb_dark.png`, `<scratch_dir>/wb_light.png`, and any generated plots in **one parallel `read_file` turn**.
+Inspect `<scratch_dir>/wb_dark.png`, `<scratch_dir>/wb_light.png`, and any generated plots in **one parallel `view_file` / `read_file` turn**.
 
-For **Level 3 (Formal PDF)**, instantiate [templates/report.tex](./templates/report.tex), compile via `latexmk -pdf -interaction=nonstopmode` (Windows) or `tectonic` (Linux/VM), and inspect rendered PDF pages via `read_file`.
+For **Level 3 (Formal PDF)**, instantiate [templates/report.tex](./templates/report.tex), compile via `latexmk -pdf -interaction=nonstopmode` (Windows) or `tectonic` (Linux/VM), and inspect rendered PDF pages via `view_file` / `read_file`.
 
 ---
 

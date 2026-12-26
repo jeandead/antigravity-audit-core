@@ -62,7 +62,7 @@ Compile verified JSON (embeds local `.png`/`.svg` figures as base64; zero extern
 python "<SKILL_DIR>/scripts/render_workbench.py" wb_data.json -o workbench.html
 python "<SKILL_DIR>/scripts/visual_audit.py" workbench.html --out <scratch_dir> --prefix wb --light
 ```
-Inspect `<scratch_dir>/wb_dark.png` and `<scratch_dir>/wb_light.png` in parallel via `read_file`.
+Inspect `<scratch_dir>/wb_dark.png` and `<scratch_dir>/wb_light.png` in parallel via `view_file` / `read_file`.
 
 ## 4. Formal LaTeX PDF Compilation (Level 3 — Formal Hand-Ins Only)
 
