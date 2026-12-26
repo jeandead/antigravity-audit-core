@@ -1,4 +1,4 @@
-## 6. Execution & Verification Protocol (Linux Remote VM / Token-Frugal Dev)
+## 6. Protocolo de Ejecución y Verificación (Linux Remote VM / Dev Frugal en Tokens)
 - **Git Branching Policy (Clean PRs):**
   La VM remota está aislada por conversación; para cambios en repositorios conectados, crear siempre una rama limpia (`git checkout -b <tipo>/<descripcion>`) y entregar los cambios listos para revisión/PR sin contaminar `main`.
 - **Topological Project Recon (Step 0 de Workspace):**

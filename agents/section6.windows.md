@@ -1,4 +1,4 @@
-## 6. Execution & Verification Protocol (Token-Frugal Dev)
+## 6. Protocolo de Ejecución y Verificación (Dev Frugal en Tokens — Windows)
 - **Worktree Isolation Policy (Concurrent Dev & Zero-Lock):**
   Para tareas de desarrollo, refactor o redacción pesada, operar siempre en un worktree/branch aislado (`Workspace: 'branch'`). El espacio de trabajo principal del usuario (`main`) en el editor local (VS Code) es soberano para micro-ediciones humanas (línea 45, typos, tweaks) a costo cero de tokens, sin colisiones de I/O ni bloqueos de guardado.
 - **Topological Project Recon (Step 0 de Workspace):**
